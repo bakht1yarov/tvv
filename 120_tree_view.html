@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Tree View</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap');
+
+        body {
+            background-color: #1e1e1e; /* VSCode Dark Theme background */
+            font-family: 'Ubuntu Mono', monospace;
+            color: #d4d4d4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .file-explorer {
+            background-color: #252526;
+            width: 350px;
+            height: 500px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 20px 0;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+
+        .header {
+            padding: 0 20px 15px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            color: #ccc;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 10px;
+        }
+
+        /* Tree List Base */
+        ul {
+            list-style-type: none;
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        /* Prevent left margin for the root <ul> inside explorer */
+        .file-explorer > ul { padding-left: 10px; }
+
+        li {
+            padding: 6px 0;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* The text wrapper for hover effect */
+        .node-content {
+            display: flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 3px;
+            user-select: none;
+            transition: 0.1s;
+        }
+
+        .node-content:hover { background-color: #2a2d2e; }
+
+        /* The arrow caret for folders */
+        .caret {
+            margin-right: 8px;
+            color: #888;
+            font-size: 0.8rem;
+            display: inline-block;
+            transition: transform 0.2s;
+            transform: rotate(-90deg); /* closed state arrow points right visually using text */
+        }
+        
+        .caret::before { content: '▼'; }
+
+        .caret-down {
+            transform: rotate(0deg); /* Make it point down */
+        }
+
+        /* Directory content hidden by default */
+        .nested {
+            display: none;
+            border-left: 1px solid #444; /* File tree guide lines */
+            margin-left: 15px;
+            padding-left: 5px;
+        }
+
+        .active { display: block; }
+
+        /* Icons */
+        .icon {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+        .folder-icon { color: #dcb67a; }
+        .html-icon { color: #e44d26; }
+        .css-icon { color: #264de4; }
+        .js-icon { color: #f1c40f; }
+
+    </style>
+</head>
+<body>
+
+    <div class="file-explorer">
+        <div class="header">EXPLORER: PROJECTS</div>
+
+        <ul id="treeRoot">
+            <!-- Root Folder -->
+            <li>
+                <div class="node-content folder">
+                    <span class="caret caret-down"></span>
+                    <span class="icon folder-icon">📁</span> src
+                </div>
+                <ul class="nested active">
+                    
+                    <!-- Subfolder -->
+                    <li>
+                        <div class="node-content folder">
+                            <span class="caret"></span>
+                            <span class="icon folder-icon">📁</span> components
+                        </div>
+                        <ul class="nested">
+                            <li>
+                                <div class="node-content file">
+                                    <span class="icon js-icon">📄</span> Header.js
+                                </div>
+                            </li>
+                            <li>
+                                <div class="node-content file">
+                                    <span class="icon css-icon">📄</span> Header.css
+                                </div>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Subfolder 2 -->
+                    <li>
+                        <div class="node-content folder">
+                            <span class="caret"></span>
+                            <span class="icon folder-icon">📁</span> pages
+                        </div>
+                        <ul class="nested">
+                            <li>
+                                <div class="node-content file">
+                                    <span class="icon html-icon">📄</span> index.html
+                                </div>
+                            </li>
+                            <li>
+                                <div class="node-content file">
+                                    <span class="icon html-icon">📄</span> about.html
+                                </div>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Root Files -->
+                    <li>
+                        <div class="node-content file">
+                            <span class="icon js-icon">📄</span> app.js
+                        </div>
+                    </li>
+                    <li>
+                        <div class="node-content file">
+                            <span class="icon css-icon">📄</span> style.css
+                        </div>
+                    </li>
+
+                </ul>
+            </li>
+
+            <!-- Second Root Folder -->
+            <li>
+                <div class="node-content folder">
+                    <span class="caret"></span>
+                    <span class="icon folder-icon">📁</span> public
+                </div>
+                <ul class="nested">
+                    <li>
+                        <div class="node-content file">
+                            <span class="icon">🖼️</span> favicon.ico
+                        </div>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Root Config file -->
+            <li>
+                <div class="node-content file">
+                    <span class="icon">⚙️</span> package.json
+                </div>
+            </li>
+        </ul>
+
+    </div>
+
+    <script>
+        // Select all folder click targets
+        const folders = document.querySelectorAll(".folder");
+
+        folders.forEach(folder => {
+            folder.addEventListener("click", function() {
+                // Find sibling UL
+                const siblingUl = this.nextElementSibling;
+                // Find caret inside this node
+                const caret = this.querySelector('.caret');
+
+                if (siblingUl) {
+                    siblingUl.classList.toggle("active");
+                    caret.classList.toggle("caret-down");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
